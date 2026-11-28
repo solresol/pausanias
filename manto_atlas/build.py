@@ -199,8 +199,15 @@ def write_site(payload, output):
         shutil.copyfile(assets / name, output / name)
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     (output / "data.json").write_text(data, encoding="utf-8")
+    # Keep research data in the download; the browser only needs the index.
+    # Recompute distances when opening a place, rather than transferring every pair.
+    ui_fields = {"id", "passage_id", "canonical_place_name", "exact_place_text",
+                 "evidence_quote", "greek_text", "english_translation", "candidate_manto_ids"}
+    index = {key: payload[key] for key in ("places", "figures") if key in payload}
+    index["claims"] = [{key: value for key, value in row.items() if key in ui_fields}
+                       for row in payload.get("claims", [])]
     # External JS permits a local file preview and a strict no-inline-script CSP.
-    safe = data.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    safe = json.dumps(index, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
     (output / "data.js").write_text("window.MANTO_DATA=" + safe + ";\n", encoding="utf-8")
     manifest = {"schema_version": 1, "release_record_id": payload["release"]["record_id"], "files": {}}
     for name in ("index.html", "style.css", "app.js", "data.json", "data.js"):
@@ -211,11 +218,20 @@ def write_site(payload, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database-url", required=True, help="Explicit authorized source DSN; all queries are read-only")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--database-url", help="Explicit authorized source DSN; all queries are read-only")
+    source.add_argument("--snapshot", type=Path, help="Rebuild the interface from an existing data.json without a database connection")
     parser.add_argument("--release-record-id", type=int)
     parser.add_argument("--output-dir", default="tmp/manto-atlas-preview")
     args = parser.parse_args()
-    payload = export_database(args.database_url, args.release_record_id)
+    if args.snapshot:
+        payload = json.loads(args.snapshot.read_bytes())
+        if payload.get("schema_version") != 1 or (
+            args.release_record_id is not None and payload["release"]["record_id"] != args.release_record_id
+        ):
+            parser.error("Snapshot does not match the requested schema or release")
+    else:
+        payload = export_database(args.database_url, args.release_record_id)
     write_site(payload, args.output_dir)
     print(json.dumps({"output": args.output_dir, "release": payload["release"]["record_id"], "places": len(payload["places"]), "claims": len(payload["claims"]), "pairs": len(payload["pairs"])}))
 

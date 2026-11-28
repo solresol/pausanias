@@ -82,3 +82,21 @@ def test_snapshot_identity_must_match_manifest(tmp_path):
     with pytest.raises(ValueError, match='release IDs disagree'):
         prepare_release(source, output)
     assert not output.exists()
+
+
+def test_browser_index_omits_research_only_fields(tmp_path):
+    payload = {
+        'schema_version': 1, 'release': {'record_id': 23079055},
+        'places': [], 'figures': {}, 'pairs': [{'a': '1', 'b': '2'}],
+        'historical_metrics': [{'balanced_accuracy': 0.5}],
+        'claims': [{'id': '1', 'greek_text': 'Πανoπεύς <', 'rationale': 'Not for the index'}],
+    }
+    write_site(payload, tmp_path)
+    assert json.loads((tmp_path / 'data.json').read_text()) == payload
+    js = (tmp_path / 'data.js').read_text()
+    assert js.startswith('window.MANTO_DATA=')
+    assert '<' not in js
+    assert json.loads(js.removeprefix('window.MANTO_DATA=').rstrip(';\n')) == {
+        'places': [], 'figures': {},
+        'claims': [{'id': '1', 'greek_text': 'Πανoπεύς <'}],
+    }

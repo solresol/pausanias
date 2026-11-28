@@ -67,8 +67,8 @@ def test_write_site_has_no_inline_data_injection(tmp_path):
     assert json.loads((tmp_path/'data.json').read_text()) == payload
     page=(tmp_path/'index.html').read_text()
     assert 'Content-Security-Policy' in page
-    assert 'not a terrain or travel-time map' in page
-    assert 'No graph neural network has been trained' in page
+    assert 'distances are straight-line distances' in page
+    assert 'selected by a model and not checked by a reader' in page
 
 
 def test_export_source_never_initializes_or_mutates_schema():

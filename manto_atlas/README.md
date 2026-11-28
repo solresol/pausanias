@@ -23,24 +23,26 @@ whole directory with a local web server. No live publication occurs.
 The staging-plus-public search path is for this read-only exporter only; do not
 copy it into a writing pipeline. It does not activate v3 in the public tables.
 
-## What is implemented
+## Public interface
 
-- Overview with source release, coverage and clear research-stage limitations.
-- Geographic neighbours at 25/50/100 km and weighted figure-profile comparisons.
-- Selected local-identity relation profiles, binary deduplication and asymmetric
-  containment. Empty profiles remain unknown rather than maximally distinctive.
-- Schematic geographic map and an experimental higher-level network aggregating
-  nearby shared-figure pairs by MANTO name-label suffixes. These are not verified
-  settlements or cultural communities.
-- Searchable, paginated Pausanias claim register with temporal/status filters,
-  Greek context, existing project translations, original passage links and
-  explicit unreviewed candidate entity matches.
-- Historical corrected model comparison, methods and GNN benchmark plan. No new
-  outcome model or GNN is trained by this preview.
-- Shareable query parameters, keyboard-operable graph nodes, mobile layout,
-  escaped source text, a restrictive content-security policy and build hashes.
-- Epimanto branding and a local release packager for versioned assets and a
-  final single-file entrypoint switch. Packaging does not connect or publish.
+Start with a place or a Pausanias passage number. Keep catalogue entries separate
+when names coincide. Each place page shows its figures, possible passages and
+the Pleiades link if available. Nearby places and sources can be expanded as
+needed. The grouped network and model scores do not appear in the interface;
+their data remain in the JSON download. The interactive file contains only the
+fields the browser needs. It calculates straight-line distances for the selected
+place from snapshot coordinates. Search queries and place IDs are shareable.
+
+To rebuild the interface against the existing snapshot without changing any
+research data or opening a database connection:
+
+```sh
+uv run build_manto_atlas.py --snapshot tmp/epimanto-preview/data.json \
+  --release-record-id 23079055 --output-dir tmp/epimanto-plain
+```
+
+Use a new output directory. Follow the release section below to prepare a
+content-addressed bundle.
 
 ## Prepare a publishable bundle locally
 
