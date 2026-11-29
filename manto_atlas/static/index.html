@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'">
-<meta name="description" content="An index of places in Greek myth and passages in Pausanias.">
-<title>Epimanto: Places in Greek myth and Pausanias</title>
+<meta name="description" content="A study of local myths and which Greek settlements were still inhabited in Pausanias’s time.">
+<title>Epimanto: Local myths and settlement survival</title>
 <link rel="stylesheet" href="style.css">
 <script src="data.js" defer></script>
 <script src="app.js" defer></script>
@@ -13,7 +13,25 @@
 <body>
 <main>
 <h1><a href="?">Epimanto</a></h1>
-<p>Find places in Greek myth and passages in Pausanias that may refer to them.</p>
+<section id="study" aria-labelledby="question">
+  <h2 id="question">Did places with distinctive myths survive longer?</h2>
+  <p>Were Greek settlements whose myths differed from those of their neighbours more likely to be inhabited when Pausanias wrote in the second century CE?</p>
+  <p><strong>We don’t know yet.</strong> MANTO supplies links between places and mythic figures. Pausanias describes some places as living towns and others as ruins. Before comparing them, we need to check that the sources name the same place and date the stories independently of the account of its later condition. If Pausanias doesn’t mention a place, that doesn’t tell us it was abandoned.</p>
+
+  <h3>Three neighbours in the Argolid</h3>
+  <p>Eurystheus appears in the MANTO records for all three places. They also have figures the others don’t list. These examples show the comparison we want to make, not a result about survival.</p>
+  <table>
+    <caption>Sample figures in MANTO and what Pausanias describes</caption>
+    <thead><tr><th scope="col">Place</th><th scope="col">Examples from MANTO</th><th scope="col">In Pausanias’s account</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="?place=8228853">Argos</a></th><td>Eurystheus, Bias, Melampous, Danaos</td><td>A city with a sanctuary of Apollo Lycius (<a href="https://pausanias.symmachus.org/translation/2/19/3.html">2.19.3</a>).</td></tr>
+      <tr><th scope="row"><a href="?place=8194382">Mycenae</a></th><td>Eurystheus, Bias, Melampous, Agamemnon</td><td>Ruins, including walls and the Lion Gate (<a href="https://pausanias.symmachus.org/translation/2/16/5.html">2.16.5</a>).</td></tr>
+      <tr><th scope="row"><a href="?place=8253955">Tiryns</a></th><td>Eurystheus, Abas, Proitos</td><td>Ruins; Pausanias singles out the surviving wall (<a href="https://pausanias.symmachus.org/translation/2/25/8.html">2.25.8</a>).</td></tr>
+    </tbody>
+  </table>
+</section>
+<section aria-labelledby="explore">
+<h2 id="explore">Explore the evidence</h2>
 <form id="search" method="get">
   <label for="query">Place name or passage number</label>
   <div class="search-row">
@@ -22,11 +40,8 @@
   </div>
 </form>
 <p id="load-error" hidden>The index could not load. Try reloading the page or use the data download below.</p>
-<noscript><p>Search needs JavaScript. You can still read the example or download the data.</p></noscript>
-<section id="example">
-  <h2>Two places called Trapezous</h2>
-  <p>In <a href="https://pausanias.symmachus.org/translation/8/27/6.html">Pausanias 8.27.6</a>, people from <a href="?place=9615108">Trapezous in Arcadia</a> flee to another Trapezous, on the Black Sea. The two places share a name, but the passage is about a journey from one to the other.</p>
-  <p><a href="?q=trapezus">Find passages mentioning Trapezous</a> · <a href="?browse=1">Browse all places</a></p>
+<p><a href="?browse=1">Browse all places</a> · <a href="?view=methods#sources">Sources and method</a></p>
+<noscript><p>Search needs JavaScript. You can still read the study summary or download the data.</p></noscript>
 </section>
 <section id="results" hidden>
   <h2 id="results-heading" tabindex="-1">Search results</h2>
@@ -39,6 +54,7 @@
 <details id="sources">
   <summary>Sources and method</summary>
   <p>Place names and figures come from the <a href="https://zenodo.org/records/23079055">1 October 2026 release of MANTO</a> (CC BY-NC 4.0). Coordinates come from <a href="https://pleiades.stoa.org/">Pleiades</a> (CC BY 3.0). Epimanto is independent of both projects.</p>
+  <p>The proposed comparison uses documented mythic figures and geographically defined neighbours. Before testing it, we need a reviewed set of settlements inhabited at an earlier baseline and dated evidence for each place’s later status.</p>
   <p>Passages were selected by a model and not checked by a reader. A name match does not identify the place. The English translations are from the <a href="https://pausanias.symmachus.org/">Pausanias project</a>.</p>
   <p>The figure lists cover selected links in MANTO, including founders, rulers and cults, with a provisional date cutoff of 180 CE. The distances are straight-line distances between catalogue coordinates. An empty list does not establish that a place had no stories.</p>
   <p><a href="data.json" download>Download the data (JSON)</a> · <a href="manifest.json">File checksums</a></p>

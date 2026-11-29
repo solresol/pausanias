@@ -103,7 +103,7 @@
   }
 
   function renderResults(raw, browse) {
-    byId('example').hidden = true;
+    byId('study').hidden = true;
     byId('results').hidden = false;
     const headingNode = byId('results-heading');
     headingNode.textContent = browse ? 'All places' : 'Search results';
@@ -141,7 +141,7 @@
 
   function renderPlace(place) {
     const target = byId('record');
-    byId('example').hidden = true;
+    byId('study').hidden = true;
     target.hidden = false;
     if (!place) {
       const title = heading('Place not found');
