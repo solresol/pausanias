@@ -25,7 +25,7 @@ copy it into a writing pipeline. It does not activate v3 in the public tables.
 
 ## Public interface
 
-The homepage starts with the study question, explains why there is no survival result yet, and illustrates the evidence with three places in the Argolid. The place and passage index is a secondary entry point. Keep catalogue entries separate
+The homepage compares the linked figures of any two mapped places, starting with Tiryns and Argos, and lists candidate network features for the study. The first measure is directional figure overlap, not story similarity or an estimate of survival. The place and passage index is a secondary entry point. Keep catalogue entries separate
 when names coincide. Each place page shows its figures, possible passages and
 the Pleiades link if available. Nearby places and sources can be expanded as
 needed. The grouped network and model scores do not appear in the interface;

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'">
-<meta name="description" content="A study of local myths and which Greek settlements were still inhabited in Pausanias’s time.">
-<title>Epimanto: Local myths and settlement survival</title>
+<meta name="description" content="Explore what the MANTO network says about local stories, nearby cities and settlement survival.">
+<title>Epimanto: Local stories and city networks</title>
 <link rel="stylesheet" href="style.css">
 <script src="data.js" defer></script>
 <script src="app.js" defer></script>
@@ -14,21 +14,31 @@
 <main>
 <h1><a href="?">Epimanto</a></h1>
 <section id="study" aria-labelledby="question">
-  <h2 id="question">Did places with distinctive myths survive longer?</h2>
-  <p>Were Greek settlements whose myths differed from those of their neighbours more likely to be inhabited when Pausanias wrote in the second century CE?</p>
-  <p><strong>We don’t know yet.</strong> MANTO supplies links between places and mythic figures. Pausanias describes some places as living towns and others as ruins. Before comparing them, we need to check that the sources name the same place and date the stories independently of the account of its later condition. If Pausanias doesn’t mention a place, that doesn’t tell us it was abandoned.</p>
+  <h2 id="question">Did smaller settlements have stories of their own?</h2>
+  <p>Take a village on the edge of a city. Does it have its own founders, heroes and cults, or do its stories mostly echo the city’s? Epimanto builds ways to measure that in the MANTO network. One hypothesis is that a stronger local identity helped a settlement persist into Pausanias’s time.</p>
 
-  <h3>Three neighbours in the Argolid</h3>
-  <p>Eurystheus appears in the MANTO records for all three places. They also have figures the others don’t list. These examples show the comparison we want to make, not a result about survival.</p>
-  <table>
-    <caption>Sample figures in MANTO and what Pausanias describes</caption>
-    <thead><tr><th scope="col">Place</th><th scope="col">Examples from MANTO</th><th scope="col">In Pausanias’s account</th></tr></thead>
-    <tbody>
-      <tr><th scope="row"><a href="?place=8228853">Argos</a></th><td>Eurystheus, Bias, Melampous, Danaos</td><td>A city with a sanctuary of Apollo Lycius (<a href="https://pausanias.symmachus.org/translation/2/19/3.html">2.19.3</a>).</td></tr>
-      <tr><th scope="row"><a href="?place=8194382">Mycenae</a></th><td>Eurystheus, Bias, Melampous, Agamemnon</td><td>Ruins, including walls and the Lion Gate (<a href="https://pausanias.symmachus.org/translation/2/16/5.html">2.16.5</a>).</td></tr>
-      <tr><th scope="row"><a href="?place=8253955">Tiryns</a></th><td>Eurystheus, Abas, Proitos</td><td>Ruins; Pausanias singles out the surviving wall (<a href="https://pausanias.symmachus.org/translation/2/25/8.html">2.25.8</a>).</td></tr>
-    </tbody>
-  </table>
+  <h3>Compare two places</h3>
+  <p>Start with Tiryns and Argos, or pick your own pair. This first measure counts linked figures, not stories. A shared figure can appear in very different stories, and a small record can make a place look more distinctive than it is.</p>
+  <form id="compare">
+    <div class="compare-inputs">
+      <label>Local place <select name="local" id="local"></select></label>
+      <label>Comparison city <select name="hub" id="hub"></select></label>
+    </div>
+    <button type="submit">Compare</button>
+  </form>
+  <div id="comparison" aria-live="polite"></div>
+  <noscript><p>The comparison needs JavaScript. You can still download the data below.</p></noscript>
+
+  <h3>What else might make a place last?</h3>
+  <dl>
+    <dt>More than one city to turn to</dt>
+    <dd>Count ties to other centres through shared figures or traditions. Then remove the strongest centre and count what remains. A settlement with several independent ties may be less exposed to the fortunes of any one city.</dd>
+    <dt>A reason to come to the place itself</dt>
+    <dd>Look for locally rooted links such as a founder, a cult, or a sanctuary, rather than a hero who merely passes through. Test whether the mix of roles adds information beyond the number of names.</dd>
+    <dt>Stories that travel without losing their local shape</dt>
+    <dd>Compare chains of actions and roles, not just names. Two places might tell different stories about the same hero, or tell nearly the same story with different heroes. This is the next step toward measuring resemblance between stories.</dd>
+  </dl>
+  <p>These three are features to try next, not survival results.</p>
 </section>
 <section aria-labelledby="explore">
 <h2 id="explore">Explore the evidence</h2>
@@ -54,7 +64,6 @@
 <details id="sources">
   <summary>Sources and method</summary>
   <p>Place names and figures come from the <a href="https://zenodo.org/records/23079055">1 October 2026 release of MANTO</a> (CC BY-NC 4.0). Coordinates come from <a href="https://pleiades.stoa.org/">Pleiades</a> (CC BY 3.0). Epimanto is independent of both projects.</p>
-  <p>The proposed comparison uses documented mythic figures and geographically defined neighbours. Before testing it, we need a reviewed set of settlements inhabited at an earlier baseline and dated evidence for each place’s later status.</p>
   <p>Passages were selected by a model and not checked by a reader. A name match does not identify the place. The English translations are from the <a href="https://pausanias.symmachus.org/">Pausanias project</a>.</p>
   <p>The figure lists cover selected links in MANTO, including founders, rulers and cults, with a provisional date cutoff of 180 CE. The distances are straight-line distances between catalogue coordinates. An empty list does not establish that a place had no stories.</p>
   <p><a href="data.json" download>Download the data (JSON)</a> · <a href="manifest.json">File checksums</a></p>

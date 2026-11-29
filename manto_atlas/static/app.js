@@ -221,9 +221,73 @@
     }
   }
 
+  function renderComparison() {
+    const form = byId('compare');
+    const output = byId('comparison');
+    const local = byId('local');
+    const hub = byId('hub');
+    const dataPlaces = places.filter(place => Number.isFinite(place.lat) && Number.isFinite(place.lon));
+    for (const place of dataPlaces) {
+      for (const box of [local, hub]) {
+        const option = el('option', place.name);
+        option.value = place.id;
+        box.append(option);
+      }
+    }
+    const pick = (name, fallback) => dataPlaces.some(p => p.id === params.get(name)) ? params.get(name) : fallback;
+    local.value = pick('local', '8253955');
+    hub.value = pick('hub', '8228853');
+
+    function draw() {
+      output.replaceChildren();
+      const a = placeIndex.get(local.value);
+      const b = placeIndex.get(hub.value);
+      if (!a || !b) {
+        output.append(el('p', 'The two places could not be found in this snapshot.'));
+        return;
+      }
+      if (a.id === b.id) {
+        output.append(el('p', 'Choose two different places.'));
+        return;
+      }
+      const aIds = new Set(a.figures);
+      const bIds = new Set(b.figures);
+      const shared = [...aIds].filter(id => bIds.has(id));
+      const onlyA = [...aIds].filter(id => !bIds.has(id));
+      const onlyB = [...bIds].filter(id => !aIds.has(id));
+      const headingNode = el('h4');
+      headingNode.append(placeLink(a), ' and ', placeLink(b));
+      output.append(headingNode, el('p', distance(a,b).toFixed(1) + ' km apart. ' + aIds.size +
+        ' figures linked to the local place; ' + bIds.size + ' to the comparison city.'));
+      if (!aIds.size || !bIds.size) {
+        output.append(el('p', 'No overlap score: one or both places have no figure links in this export.'));
+        return;
+      }
+      output.append(el('p', shared.length + ' of the local place’s ' + aIds.size +
+        ' figures also appear at the city. ' + shared.length + ' of the city’s ' + bIds.size +
+        ' figures also appear at the local place.'));
+      const list = el('dl');
+      for (const [label, ids] of [['Shared', shared], ['Only in the local place’s record', onlyA],
+        ['Only in the comparison city’s record', onlyB]]) {
+        list.append(el('dt', label), el('dd', ids.length ? figureNames(ids).join(', ') : 'None in this export.'));
+      }
+      output.append(list);
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      history.replaceState(null, '', url({local: local.value, hub: hub.value}));
+      draw();
+    });
+    draw();
+  }
+
   const raw = (params.get('q') || '').trim();
   byId('query').value = raw;
   if (params.has('place') && params.get('view') !== 'evidence') renderPlace(placeIndex.get(params.get('place')));
   else if (raw || params.has('browse')) renderResults(raw, params.has('browse'));
-  else if (params.get('view') === 'methods') byId('sources').open = true;
+  else {
+    renderComparison();
+    if (params.get('view') === 'methods') byId('sources').open = true;
+  }
 })();
