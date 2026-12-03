@@ -1,0 +1,15 @@
+# Review · Pausanias 1.31.1
+
+3 December 2026, Australia/Sydney
+
+**Accepted for checkpointing.** Reviewed the 3840 × 2560 page as a whole, in native-pixel crops and with the six immediately preceding accepted PNGs. The weathered altar reads clearly on its own. Its full outline, the approach to the temple, the inlet and the sheltering pine establish scale and place. Stone, weathered wood, terracotta and wet sand retain distinct texture. The revised four-column facade and partly occluded flank keep the reconstruction close to the archaeological plan without asserting the appearance of its missing parts. The painting contains no figures or lettering. The caption states that it is a reconstruction at Zoster, near modern Vouliagmeni.
+
+The shaded relief uses modern topography, with detailed land heights and coarser offshore depth. All five places named by Pausanias are marked relative to Athens and the Saronic Gulf. Zoster is visually keyed to the painting. The other markers indicate approximate deme locations. The checked native-size map crops show each label and marker clear of one another and of the frame. The scale and north indicator support orientation. The reading carries the cults and Leto’s story in the exact exported order.
+
+The craft anchors were 1.1.4 and 1.1.5. The thumbnail sheet used 1.29.15, 1.29.16, 1.30.1, 1.30.2, 1.30.3 and 1.30.4. The tall coastal picture and map stacked over the continuous right-hand reading occur once in the candidate-and-five window. The immediate predecessors have a full-width dream scene with overlaid English and a framed panorama between reading blocks. The new layout uses no left translation sidebar. Close sanctuary architecture, a cool passing squall and slate-violet and sea-green colours distinguish the scene from 1.30.4’s open, dry midday view. [Page plan](page_plan.md)
+
+All 15 fields passed measured bounds checks with 12 px of internal padding before visual review. The complete English fits in eleven lines at 56 px. The exact 682-character export was recovered by rejoining those measured lines. OCR of the rendered block separately recovered all 112 words and the punctuation in order, after normalizing line breaks and quotation-mark glyphs. The passage ID, captions and mapped labels were verified visually at native scale.
+
+A second render reproduced the PNG byte for byte. The canonical PNG SHA-256 is `8052163a5bbea92809d85b58c238a4f20741d033c4a52527b787b057d9f96328`. The painting SHA-256 is `4c090692fdb85a0ec772459894e50744472c3b5aee1bf40f0fc3a0d611287e2b` and the relief SHA-256 is `d45578fb2bf61b16e58a4cbf5c434f627dfe4ce7b7888c1add54d42e7c2f6d0a`.
+
+The local build contains 210 illustrations and a 211-page PDF with the verified title page. The HTML index links to the new reader. Its image matches the canonical PNG hash and the reader links point to 1.30.4, the formal translation and the PDF. Chromium loaded the full 3840 × 2560 PNG and followed Previous to 1.30.4. The rasterized PDF page 211 retains the complete art, map, passage ID and English with no cropping.
