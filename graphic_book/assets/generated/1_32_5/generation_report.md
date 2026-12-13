@@ -1,0 +1,11 @@
+# Pausanias graphic book · 13 December 2026 Australia/Sydney
+
+The delegated launch specified the saved classical-texts selector `7512863f-09f4-4e48-8323-0b0fc383a354~asenvcfg_90a558a103808191ac872767429b7689`. The selected Cloud instance and shell environment ID agreed. The source configuration and published version matched the recorded classical-texts provenance, as did the mounted origins and start revisions of Pausanias, Zenobius and Prosodia Catholica. The launch catalogue interface was unavailable inside this task. [Published runtime and mount fingerprints](../1_29_8/page_plan.md)
+
+The clean Pausanias checkout fast-forwarded from `1597fdd9bbcc25e2f015510b94f27cf789b5baf0` to `1c0ff2a1b50d2e2a19d9b4cae805ef215f307fb3` on the verified GitHub origin. Python 3.12.14, the frozen dependency sync and a signed S3 read-only corpus check passed. The worker acquired the lease before generating art. The 12 December 18:15:42 UTC export contained 3,170 passages, 3,170 translations and 219 accepted pages. The standard exchange hydrated and verified the 219 pages, and both `begin` and `next` selected **1.32.5**.
+
+*Echetlaeus at Marathon* shows the ploughman at the edge of the plain in full daylight above a continuous band of English. Anchors 1.1.4 and 1.1.5 and preceding pages 1.31.5, 1.31.6 and 1.32.1–1.32.4 informed the review. The variation and four measured text fields passed. Independent OCR matched the complete 117-word English from both the finished PNG and page 221 of the local PDF. The local reader passed desktop and narrow-viewport checks, and the PDF cover and new page passed visual inspection. [Page plan](page_plan.md) · [Review](review.md)
+
+Source commit `063bc611fb53ed15c7f119d5b253025ef60bd66c` was pushed and verified on `origin/main`. The exchange uploaded and read back the page and all five component and source files, then conditionally checkpointed result `c8d6bb0906704958acfc96997dccf3c3`. An independent S3 catalogue read and six object downloads matched the local files. Page SHA-256 is `cbf730740718395b5e256a56e5b12e8aae001c7a1c4d64fd55bf6ff6bfc37391`.
+
+The single persisted replacement draw was `0.24385458580457509`, above the 0.20 threshold. The exchange recorded `skipped` with an empty target. The checkpoint awaits the next overnight PostgreSQL import and website build on raksasa.
