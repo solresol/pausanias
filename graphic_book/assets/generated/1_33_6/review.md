@@ -1,0 +1,9 @@
+# Review of Pausanias 1.33.6
+
+21 December 2026, Australia/Sydney
+
+- **Text.** The 4,200 × 3,000 PNG includes the passage ID, title, two captions and all 104 words in the approved reading. The six measured text fields each clear their padded rectangles by design. The reading is set in two seven-line columns at 56 px. OCR of the two columns recovered every character and punctuation mark after normalizing line breaks.
+- **Visual and historical fit.** In the upper plate two small crocodiles sink into the muddy pool. Their bodies, reflected foliage, limestone shore and inlet remain distinct in the native-resolution crops. The lower plate places receding headlands on the Atlantic and wooded folds under gathering cloud. The captions identify the reported incident, the uncertain spring site and the imagined view. The Nile explanation stays in Pausanias’s reading. The panels contain no extraneous inset, leader, or incompatible content.
+- **Variety.** Compared the whole proof and nine native-scale details with the craft of 1.1.4 and 1.1.5. Compared thumbnails of the candidate with 1.32.7 and 1.33.1–1.33.5. The two full-width plates on opposite sides of the uninterrupted paper band distinguish this page from the three upright plates of 1.33.4 and the inset reading of 1.33.5. This is the sole occurrence in the candidate-plus-five window. That window contains zero tall left reading sidebars.
+- **Artifact.** `graphic_book/images/1/33/6.png`, SHA-256 `76382e567f39eb7fa7900d752d5824ce950a236354cc2b3efc6a7909a9e53926`.
+- **Local build.** The graphic-book builder completed with 228 illustrated passages. The index links to 1.33.6, the reader identifies it as passage 228 of 228 and links to 1.33.5, and the reader’s image is byte-identical to the reviewed PNG. The PDF has 229 pages including the verified cover. The rendered final PDF page retains both plate crops and all text.
