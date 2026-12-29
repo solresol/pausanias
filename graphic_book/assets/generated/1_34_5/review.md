@@ -1,0 +1,5 @@
+# 1.34.5 · Review
+
+Accepted the 4200 × 3000 proof. Checked the source, six native 1400 × 1500 tiles and the seven thumbnails described in the plan. The fully clothed sleeper lies on the spread skin beneath the colonnade. The lamp picks out strands of wool against the paving, the open side of the stoa gives depth, and the stillness leaves the contents of the expected dream unknown. The view through the columns and the precise architecture are imaginative details of the labelled Oropus reconstruction. No sacrifice shown, no incidental lettering, nudity, diagram, inset or callout.
+
+Both text columns rejoin verbatim from the validated corpus. The type clears the margins, central gutter, rule and image. The ID and reconstruction caption remain distinct. Reviewed the local Chromium reader over loopback at 235 of 235 with the previous link to 1.34.4. The copied image matches the proof byte for byte. Poppler rendered the final page of the 235-page PDF with the entire English and painting visible.
