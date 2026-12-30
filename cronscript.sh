@@ -91,4 +91,34 @@ run_website_stats uv run create_website.py --graphic-book-image-dir "$GRAPHIC_BO
 cron_stage=graphic-book-build
 run_website_stats uv run build_graphic_book.py --image-dir "$GRAPHIC_BOOK_IMAGE_DIR" --output-dir pausanias_site/graphic-book
 cron_stage=publish
-run_logged rsync -az pausanias_site/ merah:/var/www/vhosts/pausanias.symmachus.org/htdocs/
+# Retain default Merah behaviour until the operator establishes and verifies
+# the scoped Cloudflare credentials and activates the cutover. Mode is local
+# configuration, not a repository-side deployment switch.
+publish_mode_file="${PAUSANIAS_PUBLISH_MODE_FILE:-$HOME/.config/pausanias-cloudflare/publish-mode}"
+publish_mode="${PAUSANIAS_PUBLISH_MODE:-}"
+if [ -z "$publish_mode" ]; then
+  if [ -f "$publish_mode_file" ]; then publish_mode=$(cat "$publish_mode_file"); else publish_mode=merah; fi
+fi
+case "$publish_mode" in
+  merah)
+    run_logged rsync -az pausanias_site/ merah:/var/www/vhosts/pausanias.symmachus.org/htdocs/
+    ;;
+  staging)
+    run_logged rsync -az pausanias_site/ merah:/var/www/vhosts/pausanias.symmachus.org/htdocs/
+    cron_stage=cloudflare-stage
+    run_logged uv run deploy/cloudflare/publish.py pausanias_site --mode staging
+    ;;
+  dual)
+    run_logged rsync -az pausanias_site/ merah:/var/www/vhosts/pausanias.symmachus.org/htdocs/
+    cron_stage=cloudflare-publish
+    run_logged uv run deploy/cloudflare/publish.py pausanias_site --mode production
+    ;;
+  cloudflare)
+    cron_stage=cloudflare-publish
+    run_logged uv run deploy/cloudflare/publish.py pausanias_site --mode production
+    ;;
+  *)
+    echo "Invalid Pausanias publishing mode" >&2
+    exit 1
+    ;;
+esac
