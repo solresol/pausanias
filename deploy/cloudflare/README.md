@@ -63,7 +63,16 @@ aliases, checks the SHA-256-specific PDF ETag, range endpoint and forbidden 404s
 The canonical hostname already uses Cloudflare Web Analytics; verification
 accepts exactly one established host analytics beacon injected immediately
 before the HTML body close, while hashing every other byte. Stage checks
-remain byte-exact without this exception. No zone analytics setting is changed. On verification
+remain byte-exact without this exception. No zone analytics setting is changed.
+
+API readback can precede edge propagation. During deployment and rollback,
+a 200 response matching the outgoing file or directory index digest exactly
+allows retries every three seconds for a 60-second window. Each retry runs
+the full verification from the beginning. Other errors retain the three-attempt
+limit. Neither a cache HIT nor a known old digest counts as success. The
+publisher checks the active version again before recording the release.
+
+On verification
 failure it rolls back to the prior verified version only if the active version
 is still the failed version. An unexpected concurrent change stops safely.
 
@@ -86,4 +95,4 @@ until separately authorized after a normal daily publish has succeeded.
 
 `node --test deploy/cloudflare/test_worker.mjs`
 
-`uv run pytest tests/test_cloudflare_prepare.py`
+`uv run pytest tests/test_cloudflare_prepare.py tests/test_cloudflare_publish.py`

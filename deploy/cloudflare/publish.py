@@ -119,7 +119,44 @@ def public_hash(stream, base, path):
 def url_for(base, path):
     return base+urllib.parse.quote("/"+path.lstrip("/"),safe="/")
 
-def verify_http(base, receipt):
+class PreviousAsset(RuntimeError):
+    """The public edge still serves an exact asset from the outgoing release."""
+
+
+def verify_asset(base, path, expected, outgoing, *, alias=None):
+    """Distinguish known outgoing bytes from any other verification failure."""
+    with open_http(url_for(base, path if alias is None else alias)) as response:
+        actual = public_hash(response, base, path)
+        if response.status == 200 and actual == expected:
+            return
+        old = outgoing.get("files", {}).get(path, {}).get("sha256")
+        detail = (f"Published byte mismatch: {path} status={response.status} "
+                  f"expected={expected} actual={actual} cache={response.headers.get('CF-Cache-Status')}")
+        if response.status == 200 and actual == old:
+            raise PreviousAsset(detail)
+        raise RuntimeError(detail)
+
+
+def verify_after_activation(base, receipt, outgoing):
+    """Allow extra propagation time only for an exact outgoing digest."""
+    deadline = time.monotonic() + 60
+    failures = 0
+    while True:
+        try:
+            verify_http(base, receipt, outgoing)
+            return
+        except PreviousAsset as exc:
+            if time.monotonic() >= deadline:
+                raise
+            print(f"Waiting for release propagation. {exc}", flush=True)
+        except Exception:
+            failures += 1
+            if failures >= 3:
+                raise
+        time.sleep(3)
+
+
+def verify_http(base, receipt, outgoing):
     # Hash exact public paths across each major family and deterministic
     # representative image/data files. All static asset bytes were separately
     # validated before uploading, and Wrangler's manifest is content addressed.
@@ -130,13 +167,9 @@ def verify_http(base, receipt):
         if choices: picks.update((choices[0],choices[-1]))
     for path in sorted(picks):
         if path not in files:raise RuntimeError("Required public file missing: "+path)
-        with open_http(url_for(base,path)) as r:
-            if r.status!=200 or public_hash(r,base,path)!=files[path]["sha256"]:
-                raise RuntimeError("Published byte mismatch: "+path)
+        verify_asset(base, path, files[path]["sha256"], outgoing)
     for p in ("","texts/","graphic-book/"):
-        with open_http(url_for(base,p)) as r:
-            if r.status!=200 or public_hash(r,base,p+"index.html")!=files[p+"index.html"]["sha256"]:
-                raise RuntimeError("Directory alias mismatch: "+p)
+        verify_asset(base, p+"index.html", files[p+"index.html"]["sha256"], outgoing, alias=p)
     # Preserve OpenBSD's directory redirect rather than silently serving a
     # duplicate alias. Do not let urllib follow the response.
     class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -247,20 +280,18 @@ def publish(source, config, mode):
         client=upload_pdf(config,receipt,release)
         version=upload_version(config,release,receipt)
         if active_version(token)!=active["version"]:raise RuntimeError("Concurrent publication detected")
+        manifest = config / "published-manifest.json"
+        outgoing = private_json(manifest) if manifest.exists() else {}
         activate(token,version,"Pausanias validated immutable release")
         try:
-            for attempt in range(3):
-                try:
-                    verify_http(base,receipt)
-                    break
-                except Exception:
-                    if attempt==2:raise
-                    time.sleep(3)
+            verify_after_activation(base, receipt, outgoing)
+            if active_version(token) != version:
+                raise RuntimeError("Concurrent publication during verification")
         except Exception:
             if active_version(token)==version:
                 activate(token,active["version"],"Rollback after failed Pausanias verification")
-                if (config/"published-manifest.json").exists():
-                    verify_http(base,private_json(config/"published-manifest.json"))
+                if outgoing:
+                    verify_after_activation(base, outgoing, receipt)
             raise
         new_entry={"version":version,"pdf_key":receipt["pdf"]["key"],
                    "manifest_sha256":sha_file(release/"manifest.json")}

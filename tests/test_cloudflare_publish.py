@@ -90,3 +90,64 @@ def test_canonical_rum_beacon_preserves_all_other_bytes():
     assert mod.public_hash(io.BytesIO(decorated.replace(b"content",b"other")),mod.PRODUCTION_URL,"index.html")!=sha
     assert mod.public_hash(io.BytesIO(decorated.replace(b"48c15492",b"11111111")),mod.PRODUCTION_URL,"index.html")!=sha
     assert mod.public_hash(io.BytesIO(data.replace(b"</body>",beacon+beacon+b"</body>")),mod.PRODUCTION_URL,"index.html")!=sha
+
+
+def test_wait_for_known_previous_bytes_only(monkeypatch):
+    import io
+    import hashlib
+    old = {"files": {"index.html": {"sha256": hashlib.sha256(b"old").hexdigest()}}}
+    expected = hashlib.sha256(b"new").hexdigest()
+    replies = [b"old"] * 4 + [b"new"]
+
+    def get(url):
+        assert url == mod.PRODUCTION_URL + "/"
+        response = io.BytesIO(replies.pop(0))
+        response.headers = {}
+        response.status = 200
+        return response
+
+    monkeypatch.setattr(mod, "open_http", get)
+    monkeypatch.setattr(mod.time, "sleep", lambda _: None)
+    monkeypatch.setattr(mod, "verify_http", lambda base, receipt, outgoing:
+                        mod.verify_asset(base, "index.html", expected, outgoing, alias=""))
+    mod.verify_after_activation(mod.PRODUCTION_URL, {}, old)
+    assert not replies
+    replies.extend([b"unknown"] * 3)
+    with pytest.raises(RuntimeError, match="Published byte mismatch") as error:
+        mod.verify_after_activation(mod.PRODUCTION_URL, {}, old)
+    assert not isinstance(error.value, mod.PreviousAsset)
+    assert not replies
+
+
+def test_persistent_previous_bytes_roll_back(tmp_path, monkeypatch):
+    config, initial, active, deleted = synthetic(tmp_path, monkeypatch)
+    mod.atomic_json(config / "published-manifest.json", {"prior": True})
+    ticks = iter([0, 1, 61, 62])
+    monkeypatch.setattr(mod.time, "monotonic", lambda: next(ticks))
+
+    def verify(base, receipt, outgoing):
+        if active[0] == vid(3):
+            raise mod.PreviousAsset("old bytes")
+        assert receipt == {"prior": True}
+        assert outgoing["pdf"]["key"] == key(3)
+
+    monkeypatch.setattr(mod, "verify_http", verify)
+    with pytest.raises(mod.PreviousAsset):
+        mod.publish(tmp_path, config, "production")
+    assert active == [vid(2)]
+    assert not deleted
+    assert mod.private_json(config / "verified-release.json") == initial
+
+
+def test_concurrent_activation_does_not_overwrite_or_roll_back(tmp_path, monkeypatch):
+    config, initial, active, deleted = synthetic(tmp_path, monkeypatch)
+
+    def concurrent_change(*args):
+        active[0] = vid(4)
+
+    monkeypatch.setattr(mod, "verify_http", concurrent_change)
+    with pytest.raises(RuntimeError, match="Concurrent publication"):
+        mod.publish(tmp_path, config, "production")
+    assert active == [vid(4)]
+    assert not deleted
+    assert mod.private_json(config / "verified-release.json") == initial
