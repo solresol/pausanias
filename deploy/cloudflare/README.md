@@ -59,7 +59,11 @@ workers.dev URL. The daily cron never selects this operator-only mode.
 The publisher uploads a new Worker version, then deploys exactly its returned
 version ID at 100% using the scoped token (does not modify routes or DNS).
 It reads back the active deployment, hashes representative HTTP files and
-aliases, checks the range endpoint and forbidden 404s. On verification
+aliases, checks the SHA-256-specific PDF ETag, range endpoint and forbidden 404s.
+The canonical hostname already uses Cloudflare Web Analytics; verification
+accepts exactly one established host analytics beacon injected immediately
+before the HTML body close, while hashing every other byte. Stage checks
+remain byte-exact without this exception. No zone analytics setting is changed. On verification
 failure it rolls back to the prior verified version only if the active version
 is still the failed version. An unexpected concurrent change stops safely.
 

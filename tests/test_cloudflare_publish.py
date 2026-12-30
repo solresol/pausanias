@@ -72,3 +72,21 @@ def test_identical_pdf_keeps_shared_key(tmp_path,monkeypatch):
     mod.publish(tmp_path,config,"staging")
     assert deleted==[key(1)]
     assert mod.private_json(config/"verified-release.json")["active"]["pdf_key"]==key(2)
+
+def test_canonical_rum_beacon_preserves_all_other_bytes():
+    import io
+    import hashlib
+    data=b"<html>\n<body>\ncontent\n</body></html>\n"
+    beacon=(b'<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vABC123" '
+            b'integrity="sha512-ABC123==" data-cf-beacon=\'{"version":"2024.11.0",'
+            b'"token":"48c15492f2ee4824bab77e36a590a8ef","r":1,"spa":2}\' '
+            b'crossorigin="anonymous"></script>\n')
+    decorated=data.replace(b"</body>",beacon+b"</body>")
+    sha=hashlib.sha256(data).hexdigest()
+    assert mod.public_hash(io.BytesIO(data),mod.PRODUCTION_URL,"index.html")==sha
+    assert mod.public_hash(io.BytesIO(decorated),mod.PRODUCTION_URL,"index.html")==sha
+    assert mod.public_hash(io.BytesIO(decorated),mod.STAGE_URL,"index.html")!=sha
+    assert mod.public_hash(io.BytesIO(decorated),mod.PRODUCTION_URL,"data.json")!=sha
+    assert mod.public_hash(io.BytesIO(decorated.replace(b"content",b"other")),mod.PRODUCTION_URL,"index.html")!=sha
+    assert mod.public_hash(io.BytesIO(decorated.replace(b"48c15492",b"11111111")),mod.PRODUCTION_URL,"index.html")!=sha
+    assert mod.public_hash(io.BytesIO(data.replace(b"</body>",beacon+beacon+b"</body>")),mod.PRODUCTION_URL,"index.html")!=sha

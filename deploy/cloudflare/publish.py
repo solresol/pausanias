@@ -96,6 +96,26 @@ def open_http(url, method="GET", headers=None):
     req=urllib.request.Request(url,method=method,headers=headers)
     return urllib.request.urlopen(req,timeout=60)
 
+# The existing production host has Cloudflare Web Analytics enabled. It
+# injects its established external script into HTML for some clients only;
+# verify the entire rest of the payload byte-for-byte, and do not strip other
+# HTML or any script with a different analytics token or source.
+RUM_BEACON = re.compile(
+    rb'<script type="module" src="https://static\.cloudflareinsights\.com/beacon\.min\.js/v[a-zA-Z0-9]+" '
+    rb'integrity="sha512-[A-Za-z0-9+/=]+" data-cf-beacon=\'\{"version":"[0-9.]+","token":"48c15492f2ee4824bab77e36a590a8ef","r":1,"spa":2\}\' '
+    rb'crossorigin="anonymous"></script>\n(?=</body>)'
+)
+
+def public_hash(stream, base, path):
+    if base != PRODUCTION_URL or not path.endswith(".html"):
+        return read_hash(stream)
+    data=stream.read()
+    matches=list(RUM_BEACON.finditer(data))
+    if len(matches)==1:
+        m=matches[0]
+        data=data[:m.start()]+data[m.end():]
+    return hashlib.sha256(data).hexdigest()
+
 def url_for(base, path):
     return base+urllib.parse.quote("/"+path.lstrip("/"),safe="/")
 
@@ -111,11 +131,11 @@ def verify_http(base, receipt):
     for path in sorted(picks):
         if path not in files:raise RuntimeError("Required public file missing: "+path)
         with open_http(url_for(base,path)) as r:
-            if r.status!=200 or read_hash(r)!=files[path]["sha256"]:
+            if r.status!=200 or public_hash(r,base,path)!=files[path]["sha256"]:
                 raise RuntimeError("Published byte mismatch: "+path)
     for p in ("","texts/","graphic-book/"):
         with open_http(url_for(base,p)) as r:
-            if r.status!=200 or read_hash(r)!=files[p+"index.html"]["sha256"]:
+            if r.status!=200 or public_hash(r,base,p+"index.html")!=files[p+"index.html"]["sha256"]:
                 raise RuntimeError("Directory alias mismatch: "+p)
     # Preserve OpenBSD's directory redirect rather than silently serving a
     # duplicate alias. Do not let urllib follow the response.
@@ -131,7 +151,7 @@ def verify_http(base, receipt):
     media=receipt["pdf"]
     pdf_url=url_for(base,PDF.as_posix())
     with open_http(pdf_url,"HEAD") as r:
-        if r.status!=200 or int(r.headers["Content-Length"])!=media["size"] or "application/pdf" not in r.headers["Content-Type"]:
+        if r.status!=200 or int(r.headers["Content-Length"])!=media["size"] or "application/pdf" not in r.headers["Content-Type"] or r.headers["ETag"]!='"sha256-'+media["sha256"]+'"':
             raise RuntimeError("PDF HEAD mismatch")
     with open_http(pdf_url,headers={"Range":"bytes=0-4"}) as r:
         if r.status!=206 or r.read()!=b"%PDF-" or r.headers["Content-Range"]!=f"bytes 0-4/{media['size']}":
