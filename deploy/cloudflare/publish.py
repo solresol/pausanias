@@ -92,7 +92,7 @@ def read_hash(stream):
     return h.hexdigest()
 
 def open_http(url, method="GET", headers=None):
-    headers={"Accept-Encoding":"identity",**(headers or {})}
+    headers={"Accept-Encoding":"identity","User-Agent":"Pausanias-Release-Verification/1.0",**(headers or {})}
     req=urllib.request.Request(url,method=method,headers=headers)
     return urllib.request.urlopen(req,timeout=60)
 
@@ -124,7 +124,7 @@ def verify_http(base, receipt):
             return None
     opener=urllib.request.build_opener(NoRedirect())
     try:
-        with opener.open(base+"/texts",timeout=30):raise RuntimeError("Directory redirect missing")
+        with opener.open(urllib.request.Request(base+"/texts",headers={"User-Agent":"Pausanias-Release-Verification/1.0"}),timeout=30):raise RuntimeError("Directory redirect missing")
     except urllib.error.HTTPError as e:
         if e.code!=301 or e.headers["Location"]!=base+"/texts/":raise RuntimeError("Directory redirect mismatch")
     # Verify independent media response and range bytes.
