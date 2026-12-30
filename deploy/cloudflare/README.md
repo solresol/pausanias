@@ -51,6 +51,11 @@ Pausanias PDF objects including at most active, previous and staged; the
 aggregate R2 cap is 9.5 GB. If storage grows beyond either cap, the cron will
 report failure and the last public release stays active.
 
+For the one-time administrator-led cutover, manually run the publisher with
+`--mode production-canary` while the canonical route is still unattached.
+This creates the production-enabled version and verifies it at the staging
+workers.dev URL. The daily cron never selects this operator-only mode.
+
 The publisher uploads a new Worker version, then deploys exactly its returned
 version ID at 100% using the scoped token (does not modify routes or DNS).
 It reads back the active deployment, hashes representative HTTP files and

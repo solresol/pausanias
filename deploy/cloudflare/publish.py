@@ -218,8 +218,8 @@ def publish(source, config, mode):
         raise RuntimeError("Deployment changed outside publisher; operator reconciliation required")
     with tempfile.TemporaryDirectory(prefix="pausanias-release.") as scratch:
         release=pathlib.Path(scratch)/"release"
-        prepare(source,release,WORKER,mode=="staging")
-        if mode=="production":
+        prepare(source,release,WORKER,mode!="production")
+        if mode in {"production","production-canary"}:
             p=release/"wrangler.json"; settings=json.loads(p.read_text())
             settings["vars"]["ALLOW_PRODUCTION"]="true"
             p.write_text(json.dumps(settings,indent=2)+"\n")
@@ -267,6 +267,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("source",type=pathlib.Path)
     p.add_argument("--config",type=pathlib.Path,default=pathlib.Path.home()/".config/pausanias-cloudflare")
-    p.add_argument("--mode",choices=["staging","production"],required=True)
+    p.add_argument("--mode",choices=["staging","production-canary","production"],required=True)
     args=p.parse_args()
     publish(args.source.resolve(),args.config.resolve(),args.mode)
